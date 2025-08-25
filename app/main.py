@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.security import OAuth2PasswordRequestForm
 import os
-from app.routers import auth, dreams, persons, ai
+from app.routers import auth, dreams, persons, ai, audio
 from app.database import engine, Base
 from app.config import settings
 
@@ -30,14 +30,16 @@ app.add_middleware(
 # Create upload directory if it doesn't exist
 os.makedirs(settings.upload_folder, exist_ok=True)
 
-# Mount static files for uploaded images
-app.mount("/uploads", StaticFiles(directory=settings.upload_folder), name="uploads")
+# Mount static files for uploads and generated images
+if os.path.exists(settings.upload_folder):
+    app.mount("/uploads", StaticFiles(directory=settings.upload_folder), name="uploads")
 
 # Include routers
-app.include_router(auth.router, prefix="/auth", tags=["Authentication"])
-app.include_router(dreams.router, prefix="/dreams", tags=["Dreams"])
-app.include_router(persons.router, prefix="/persons", tags=["Persons"])
-app.include_router(ai.router, prefix="/ai", tags=["AI Services"])
+app.include_router(auth.router, prefix="/auth", tags=["authentication"])
+app.include_router(dreams.router, prefix="/dreams", tags=["dreams"])
+app.include_router(persons.router, prefix="/persons", tags=["persons"])
+app.include_router(ai.router, prefix="/ai", tags=["ai"])
+app.include_router(audio.router, prefix="/audio", tags=["audio"])
 
 @app.get("/")
 def read_root():

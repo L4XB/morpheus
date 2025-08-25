@@ -215,6 +215,46 @@ async def batch_analyze_dreams(
     
     return {"results": results}
 
+@router.post("/dream/{dream_id}/expert-analysis")
+async def expert_analyze_dream(
+    dream_id: int,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db)
+):
+    """Analyze dream from perspective of trauma expert using ChatGPT"""
+    dream = db.query(Dream).filter(
+        Dream.id == dream_id,
+        Dream.user_id == current_user.id
+    ).first()
+    
+    if not dream:
+        raise HTTPException(status_code=404, detail="Dream not found")
+    
+    try:
+        from app.audio_services import analyze_dream_as_expert
+        
+        # Combine dream description with setting for full context
+        full_description = f"{dream.description}"
+        if dream.setting_description:
+            full_description += f" Setting: {dream.setting_description}"
+        if dream.emotions_felt:
+            full_description += f" Emotions: {', '.join(dream.emotions_felt)}"
+        
+        analysis = await analyze_dream_as_expert(full_description)
+        
+        # Update dream with expert analysis
+        dream.interpretation = analysis.get('interpretation', '')
+        db.commit()
+        
+        return {
+            "dream_id": dream_id,
+            "expert_analysis": analysis,
+            "status": "completed"
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Expert analysis failed: {str(e)}")
+
 @router.get("/statistics")
 def get_dream_statistics(
     current_user: User = Depends(get_current_active_user),

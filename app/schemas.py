@@ -144,6 +144,14 @@ class ImageGenerationResponse(BaseModel):
     generated_prompt: str
     error_message: Optional[str] = None
 
+# Audio Processing Schemas
+class AudioTranscriptionResponse(BaseModel):
+    dream_id: int
+    transcription: str
+    extracted_data: Dict[str, Any]
+    status: str
+    error_message: Optional[str] = None
+
 # Dream Analysis Schemas
 class DreamAnalysisRequest(BaseModel):
     dream_id: int
