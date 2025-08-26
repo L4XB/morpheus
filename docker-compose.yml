@@ -33,7 +33,7 @@ services:
       - ./uploads:/app/uploads
       - .:/app
     ports:
-      - "8000:8000"
+      - "0.0.0.0:8000:8000"
     depends_on:
       db:
         condition: service_healthy
